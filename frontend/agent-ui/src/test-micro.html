@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="UTF-8"><title>Test micro navigateur</title></head>
+<body style="font-family: sans-serif; padding: 40px; text-align:center;">
+  <h2>Test du micro dans le navigateur</h2>
+  <button id="start" style="font-size:18px; padding:12px 24px;">Démarrer le test</button>
+  <h1 id="niveau" style="font-size:48px; margin-top:30px;">—</h1>
+  <p id="info" style="color:#666;"></p>
+  <script>
+    document.getElementById('start').onclick = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const ctx = new AudioContext();
+        const src = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser();
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.fftSize);
+        document.getElementById('info').textContent = "Parle maintenant ! La valeur doit monter.";
+        setInterval(() => {
+          analyser.getByteTimeDomainData(data);
+          let max = 0;
+          for (const v of data) max = Math.max(max, Math.abs(v - 128));
+          document.getElementById('niveau').textContent = max;
+          document.getElementById('niveau').style.color = max > 5 ? 'green' : '#ccc';
+        }, 100);
+      } catch (e) {
+        document.getElementById('info').textContent = "Erreur : " + e.message;
+      }
+    };
+  </script>
+</body>
+</html>
