@@ -22,3 +22,10 @@ frontend/dist/
 .vscode/
 .DS_Store
 "@ | Set-Content -Path .gitignore -Encoding utf8
+# Fichiers de diagnostic
+test.py
+test_micro.py
+test_niveau.py
+test_voix.py
+liste_micros.py
+frontend/agent-ui/src/test-micro.html
