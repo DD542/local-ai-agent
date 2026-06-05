@@ -30,16 +30,16 @@ Ce projet prend le parti inverse. Chaque composant — raisonnement, reconnaissa
 
 ## Architecture
 
-\`\`\`
-┌───────────────────────────────────────────────────────────┐
-│                Tout s'exécute en local                     │
-│                                                            │
-│   UI Vue 3  ──HTTP──►  API Flask  ──►  Cœur agentique      │
-│  (frontend)            (le pont)       ├─ Ollama  (cerveau)│
-│                                        ├─ Whisper (oreille)│
-│                                        └─ Piper   (voix)   │
-└───────────────────────────────────────────────────────────┘
-\`\`\`
+```
++--------------------------------------------------------------+
+|                   Tout s'execute en local                    |
+|                                                              |
+|   UI Vue 3  --HTTP-->  API Flask  -->  Coeur agentique       |
+|  (frontend)            (le pont)       |- Ollama  (cerveau)  |
+|                                        |- Whisper (oreille)  |
+|                                        +- Piper   (voix)     |
++--------------------------------------------------------------+
+```
 
 La **boucle agentique** est le cœur du projet : le LLM reçoit une demande, décide si un outil est nécessaire, l'outil s'exécute, son résultat est renvoyé au modèle, et la boucle se répète jusqu'à produire une réponse finale.
 
@@ -47,14 +47,14 @@ La **boucle agentique** est le cœur du projet : le LLM reçoit une demande, dé
 
 ## Stack technique
 
-| Couche             | Technologie                         |
-|--------------------|-------------------------------------|
-| Raisonnement (LLM) | Ollama (\`qwen2.5\`)                  |
-| Reconnaissance voc.| faster-whisper                      |
-| Synthèse vocale    | Piper                               |
-| API / pont         | Flask + Flask-CORS                  |
-| Frontend           | Vue 3 + Vite                        |
-| Langages           | Python · JavaScript                 |
+| Couche               | Technologie          |
+| -------------------- | -------------------- |
+| Raisonnement (LLM)   | Ollama (`qwen2.5`)   |
+| Reconnaissance vocale| faster-whisper       |
+| Synthèse vocale      | Piper                |
+| API / pont           | Flask + Flask-CORS   |
+| Frontend             | Vue 3 + Vite         |
+| Langages             | Python · JavaScript  |
 
 ---
 
@@ -68,57 +68,62 @@ La **boucle agentique** est le cœur du projet : le LLM reçoit une demande, dé
 
 ### 1. Télécharger un modèle
 
-\`\`\`bash
+```bash
 ollama pull qwen2.5:3b
-\`\`\`
+```
 
 ### 2. Installation du backend
 
-\`\`\`bash
+```bash
 python -m venv venv
+
 # Windows
 venv\Scripts\activate
+
 # macOS / Linux
 source venv/bin/activate
 
 pip install -r requirements.txt
-\`\`\`
+```
 
 ### 3. Télécharger la voix française (Piper)
 
-\`\`\`bash
-mkdir voix
-# depuis le dossier voix/, télécharger les deux fichiers :
-# fr_FR-siwis-medium.onnx  et  fr_FR-siwis-medium.onnx.json
-# (voir les voix Piper : https://huggingface.co/rhasspy/piper-voices)
-\`\`\`
+Placez les deux fichiers suivants dans un dossier `voix/` :
+
+- `fr_FR-siwis-medium.onnx`
+- `fr_FR-siwis-medium.onnx.json`
+
+Disponibles ici : [Piper voices](https://huggingface.co/rhasspy/piper-voices)
 
 ### 4. Lancer
 
 **Terminal 1 — l'API :**
-\`\`\`bash
+
+```bash
 python api.py
-\`\`\`
+```
 
 **Terminal 2 — le frontend :**
-\`\`\`bash
+
+```bash
 cd frontend
 npm install
 npm run dev
-\`\`\`
+```
 
-Ouvrez l'URL affichée par Vite (généralement \`http://localhost:5173\`).
+Ouvrez l'URL affichée par Vite (généralement `http://localhost:5173`).
 
 **Mode vocal (en terminal) :**
-\`\`\`bash
+
+```bash
 python agent.py
-\`\`\`
+```
 
 ---
 
 ## Comment fonctionne la boucle agentique
 
-\`\`\`python
+```python
 reponse = ollama.chat(model=MODELE, messages=messages, tools=OUTILS)
 
 while reponse.message.tool_calls:
@@ -127,9 +132,9 @@ while reponse.message.tool_calls:
         messages.append({"role": "tool", "content": resultat})
     reponse = ollama.chat(model=MODELE, messages=messages, tools=OUTILS)
 
-# plus aucun appel d'outil → réponse finale
+# plus aucun appel d'outil -> reponse finale
 reponse_finale = reponse.message.content
-\`\`\`
+```
 
 Ajouter une nouvelle capacité revient simplement à écrire une fonction Python et à l'enregistrer — le modèle comprend tout seul quand l'utiliser.
 
